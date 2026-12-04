@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%85%3C/text%3E%3C/svg%3E">
 <title>タスクカレンダー</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -50,7 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .side .meta{color:var(--sub);font-size:13px;margin-bottom:12px}
 form.add{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:12px}
 form.add input[type=text]{grid-column:1/-1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-form.add input[type=time],form.add select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:36px}
+form.add input[type=date],form.add input[type=time],form.add select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:36px}
 .row{display:flex;gap:6px;grid-column:1/-1}
 .row>*{flex:1;min-width:0}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -106,6 +105,7 @@ li button:hover{background:var(--today);color:var(--ink)}
     <div class="meta" id="sm"></div>
     <form class="add" id="f">
       <input type="text" id="ti" placeholder="タスクを入力して Enter" maxlength="80" required>
+      <input type="date" id="dt" hidden aria-label="日付" style="grid-column:1/-1">
       <div class="row">
         <select id="hh" aria-label="時"></select>
         <select id="mm" aria-label="分"></select>
@@ -192,19 +192,22 @@ $("today").onclick=function(){resetEdit();now=new Date();sel=iso(now);view=new D
   h.onchange=function(){m.disabled=!h.value||h.value==="24"};
 })();
 var editId=null;
-function resetEdit(){editId=null;$("ti").value="";$("hh").value="";$("mm").disabled=true;$("sb").textContent="追加";$("cx").hidden=true}
+function resetEdit(){editId=null;$("ti").value="";$("hh").value="";$("mm").disabled=true;$("sb").textContent="追加";$("cx").hidden=true;$("dt").hidden=true}
 function startEdit(t){
   editId=t.id;$("ti").value=t.title;$("cat").value=String(t.c);
   var hh=$("hh"),mm=$("mm");
   if(t.time){var p=t.time.split(":");hh.value=String(+p[0]);mm.value=p[0]==="24"?"00":String(Math.floor(+p[1]/15)*15).padStart(2,"0")}else{hh.value=""}
   mm.disabled=!hh.value||hh.value==="24";
-  $("sb").textContent="更新";$("cx").hidden=false;$("ti").focus();
+  $("sb").textContent="更新";$("cx").hidden=false;$("dt").value=sel;$("dt").hidden=false;$("ti").focus();
 }
 $("cx").onclick=function(){resetEdit()};
 function getTime(){var v=$("hh").value;if(!v)return "";return String(v).padStart(2,"0")+":"+(v==="24"?"00":$("mm").value)}
 $("f").addEventListener("submit",function(e){e.preventDefault();var t=$("ti").value.trim();if(!t)return;
   var ei=editId?find(editId):-1;
-  if(ei>=0){var o=data[sel][ei];o.title=t;o.time=getTime();o.c=+$("cat").value;resetEdit();save();render();return}
+  if(ei>=0){var o=data[sel][ei];o.title=t;o.time=getTime();o.c=+$("cat").value;
+    var nd=$("dt").value;
+    if(nd&&nd!==sel){data[sel].splice(ei,1);if(!data[sel].length)delete data[sel];(data[nd]=data[nd]||[]).push(o);var q=parse(nd);sel=nd;view=new Date(q.getFullYear(),q.getMonth(),1)}
+    resetEdit();save();render();return}
   (data[sel]=data[sel]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:t,time:getTime(),c:+$("cat").value,done:false});
   $("ti").value="";$("hh").value="";$("mm").disabled=true;save();render();$("ti").focus()});
 $("list").addEventListener("click",function(e){var el=e.target.closest("[data-a]");if(!el)return;var i=find(el.dataset.id);if(i<0)return;var a=data[sel],t=a[i];
