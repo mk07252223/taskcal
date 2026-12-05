@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>タスクカレンダー</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%93%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f3f4f1;--surface:#fff;--ink:#1d2433;--sub:#667085;--line:#dfe2dc;--accent:#2f5d50;--accent-ink:#fff;--today:#e8f1ed;--past:#e4e6e2;--now:#fff0b3;--nowbd:#d9a400;--sel:#2f5d50;
---c0:#3b6ea5;--c1:#c8553d;--c2:#4e8a5b;--c3:#8a63a8;--c4:#9a6b1f;--red:#d92d20;--sun:#c8553d;--sat:#3b6ea5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--surface:#1d2327;--ink:#e8ece9;--sub:#98a3a0;--line:#2c3439;--accent:#7fb8a3;--accent-ink:#10201a;--today:#223229;--past:#181d20;--now:#4a3f1c;--nowbd:#d9b066;--sel:#7fb8a3;--c0:#7fa8d6;--c1:#e58a74;--c2:#86c096;--c3:#b996d3;--sun:#e58a74;--sat:#7fa8d6;--c4:#d9b066;--red:#ff8a80}}
-:root[data-theme="dark"]{--bg:#14181b;--surface:#1d2327;--ink:#e8ece9;--sub:#98a3a0;--line:#2c3439;--accent:#7fb8a3;--accent-ink:#10201a;--today:#223229;--past:#181d20;--now:#4a3f1c;--nowbd:#d9b066;--sel:#7fb8a3;--c0:#7fa8d6;--c1:#e58a74;--c2:#86c096;--c3:#b996d3;--sun:#e58a74;--sat:#7fa8d6;--c4:#d9b066;--red:#ff8a80}
+--c0:#3b6ea5;--c1:#c8553d;--c2:#4e8a5b;--c3:#8a63a8;--c4:#9a6b1f;--c5:#1f7f8f;--red:#d92d20;--sun:#c8553d;--sat:#3b6ea5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181b;--surface:#1d2327;--ink:#e8ece9;--sub:#98a3a0;--line:#2c3439;--accent:#7fb8a3;--accent-ink:#10201a;--today:#223229;--past:#181d20;--now:#4a3f1c;--nowbd:#d9b066;--sel:#7fb8a3;--c0:#7fa8d6;--c1:#e58a74;--c2:#86c096;--c3:#b996d3;--sun:#e58a74;--sat:#7fa8d6;--c4:#d9b066;--c5:#6cc4d1;--red:#ff8a80}}
+:root[data-theme="dark"]{--bg:#14181b;--surface:#1d2327;--ink:#e8ece9;--sub:#98a3a0;--line:#2c3439;--accent:#7fb8a3;--accent-ink:#10201a;--today:#223229;--past:#181d20;--now:#4a3f1c;--nowbd:#d9b066;--sel:#7fb8a3;--c0:#7fa8d6;--c1:#e58a74;--c2:#86c096;--c3:#b996d3;--sun:#e58a74;--sat:#7fa8d6;--c4:#d9b066;--c5:#6cc4d1;--red:#ff8a80}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.5}
@@ -109,7 +110,7 @@ li button:hover{background:var(--today);color:var(--ink)}
       <div class="row">
         <select id="hh" aria-label="時"></select>
         <select id="mm" aria-label="分"></select>
-        <select id="cat" aria-label="カテゴリ"><option value="0">ES</option><option value="1">動画</option><option value="2">オンライン</option><option value="3">対面</option><option value="4">その他全般</option></select>
+        <select id="cat" aria-label="カテゴリ"><option value="0">ES</option><option value="5">適性検査</option><option value="1">動画</option><option value="2">オンライン</option><option value="3">対面</option><option value="4">その他</option></select>
         <button class="btn pri" type="submit" id="sb">追加</button>
       </div>
       <button class="btn" type="button" id="cx" hidden style="grid-column:1/-1">編集をやめる</button>
@@ -126,7 +127,7 @@ li button:hover{background:var(--today);color:var(--ink)}
 </div>
 <script>
 (function(){
-var KEY="taskcal.v1",CATS=["ES","動画","オンライン","対面","その他全般"];
+var KEY="taskcal.v1",CATS=["ES","動画","オンライン","対面","その他","適性検査"];
 var data={};try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){data={}}
 function lsave(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 function save(){lsave();push()}
