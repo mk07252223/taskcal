@@ -218,15 +218,16 @@ function renderIv(){
   L.forEach(function(x){var t=x.t,e=t.end||x.k,n=0;
     var ov=t.s!==4&&L.some(function(y){return y.t.id!==t.id&&y.t.s!==4&&y.k<=e&&(y.t.end||y.k)>=x.k});
     Object.keys(data).forEach(function(k){if(k>=x.k&&k<=e)n+=(data[k]||[]).filter(function(z){return !z.iv&&!z.done}).length});
-    h+='<div class="ivi t'+t.s+'"><b>'+esc(t.title)+'</b><span><select data-id="'+t.id+'" data-k="'+x.k+'">'+IVS.map(function(s,i){return '<option value="'+i+'"'+(i===t.s?' selected':'')+'>'+s+'</option>'}).join("")+'</select> <button class="btn" data-ed="'+t.id+'" data-k="'+x.k+'">編集</button> <button class="btn" data-del="'+t.id+'" data-k="'+x.k+'">削除</button></span><div class="d2">'+fd(x.k)+(t.end&&t.end!==x.k?' 〜 '+fd(t.end):'')+(n?'　期間中の未完了タスク '+n+'件':'')+'</div>'+(ov?'<div class="warn">⚠ 他のインターンと日程が重なっています</div>':'')+'</div>'});
+    h+='<div class="ivi t'+t.s+'"><b>'+esc(t.title)+'</b><span><select data-id="'+t.id+'" data-k="'+x.k+'">'+IVS.map(function(s,i){return '<option value="'+i+'"'+(i===t.s?' selected':'')+'>'+s+'</option>'}).join("")+'</select> <button class="btn" data-dup="'+t.id+'" data-k="'+x.k+'">複製</button> <button class="btn" data-ed="'+t.id+'" data-k="'+x.k+'">編集</button> <button class="btn" data-del="'+t.id+'" data-k="'+x.k+'">削除</button></span><div class="d2">'+fd(x.k)+(t.end&&t.end!==x.k?' 〜 '+fd(t.end):'')+(n?'　期間中の未完了タスク '+n+'件':'')+'</div>'+(ov?'<div class="warn">⚠ 他のインターンと日程が重なっています</div>':'')+'</div>'});
   $("ivl").innerHTML=h||'<div class="empty">まだ登録されていません。</div>';
 }
 $("ivS").innerHTML=IVS.map(function(s,i){return '<option value="'+i+'">'+s+'</option>'}).join("");
 $("ivl").addEventListener("change",function(e){var s=e.target;if(!s.dataset.id)return;(data[s.dataset.k]||[]).forEach(function(t){if(t.id===s.dataset.id)t.s=+s.value});save();render()});
-$("ivl").addEventListener("click",function(e){var g=e.target.closest("[data-ed]");if(g){startIv(g.dataset.ed,g.dataset.k);return}var b=e.target.closest("[data-del]");if(!b)return;if(ivEdit&&ivEdit.id===b.dataset.del)resetIv();var k=b.dataset.k;data[k]=(data[k]||[]).filter(function(t){return t.id!==b.dataset.del});if(!data[k].length)delete data[k];save();render()});
+$("ivl").addEventListener("click",function(e){var u=e.target.closest("[data-dup]");if(u){startIv(u.dataset.dup,u.dataset.k,true);return}
+  var g=e.target.closest("[data-ed]");if(g){startIv(g.dataset.ed,g.dataset.k);return}var b=e.target.closest("[data-del]");if(!b)return;if(ivEdit&&ivEdit.id===b.dataset.del)resetIv();var k=b.dataset.k;data[k]=(data[k]||[]).filter(function(t){return t.id!==b.dataset.del});if(!data[k].length)delete data[k];save();render()});
 var ivEdit=null;
 function resetIv(){ivEdit=null;$("ivn").value="";$("ivA").value="";$("ivB").value="";$("ivS").value="0";$("ivSb").textContent="追加";$("ivCx").hidden=true}
-function startIv(id,k){var t=null;(data[k]||[]).forEach(function(z){if(z.id===id)t=z});if(!t)return;ivEdit={id:id,k:k};$("ivn").value=t.title;$("ivA").value=k;$("ivB").value=t.end||"";$("ivS").value=String(t.s);$("ivSb").textContent="更新";$("ivCx").hidden=false;$("ivn").focus()}
+function startIv(id,k,dup){var t=null;(data[k]||[]).forEach(function(z){if(z.id===id)t=z});if(!t)return;ivEdit=dup?null:{id:id,k:k};$("ivn").value=t.title;$("ivA").value=k;$("ivB").value=t.end||"";$("ivS").value=String(t.s);$("ivSb").textContent=dup?"複製を追加":"更新";$("ivCx").hidden=false;$("ivn").focus()}
 $("ivCx").onclick=function(){resetIv()};
 $("ivf").addEventListener("submit",function(e){e.preventDefault();
   var a=$("ivA").value,b=$("ivB").value,n=$("ivn").value.trim();if(!a||!n)return;if(b&&b<a)b=a;
