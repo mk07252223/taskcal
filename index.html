@@ -77,6 +77,18 @@ li button:hover{background:var(--today);color:var(--ink)}
 .up h2{margin:0 0 10px;font-size:16px}
 .up li{cursor:pointer}.up li:hover{background:var(--today)}
 .up li .t{flex:1 1 100%}
+.ivf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.ivf input,.ivf select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:36px;min-width:0}
+.ivf #ivn{flex:1 1 100%}
+.ivf label{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.ivi{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:10px;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;margin-bottom:6px}
+.ivi.t0,.ivi.t1,.ivi.t2{border-left-style:dashed}
+.ivi.t4{opacity:.5}.ivi.t4 b{text-decoration:line-through}
+.ivi select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.ivi .d2{font-size:13px;color:var(--sub);grid-column:1/-1}
+.ivi .warn{color:var(--red);font-size:13px;font-weight:700;grid-column:1/-1}
+body .d .chip.iv{background:transparent;color:var(--ink);border:1.5px dashed var(--accent)}
+body .d .chip.iv.ok{background:var(--accent);color:var(--accent-ink);border-style:solid}
 .ud{font-size:16px;font-variant-numeric:tabular-nums}
 .rb{font-size:12px;padding:1px 9px;border-radius:10px;background:var(--today);color:var(--ink)}
 .rb.hot{background:var(--red);color:#fff}
@@ -100,6 +112,11 @@ li button:hover{background:var(--today);color:var(--ink)}
       <div class="grid" id="grid"></div>
     </div>
     <section class="up" id="up"></section>
+    <section class="up" id="ivsec"><h2>インターン予定（未確定を含む）</h2>
+      <form class="ivf" id="ivf"><input type="text" id="ivn" placeholder="会社名・インターン名" maxlength="60" required>
+        <label>開始 <input type="date" id="ivA" required></label><label>終了 <input type="date" id="ivB"></label>
+        <select id="ivS" aria-label="状況"></select><button class="btn pri" type="submit" id="ivSb">追加</button><button class="btn" type="button" id="ivCx" hidden>編集をやめる</button></form>
+      <div id="ivl"></div></section>
   </main>
   <aside class="side">
     <h2 id="sd"></h2>
@@ -135,8 +152,9 @@ var now=new Date(),view=new Date(now.getFullYear(),now.getMonth(),1),sel=iso(now
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function parse(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2])}
 function $(id){return document.getElementById(id)}
-function tasks(k){return (data[k]||[]).slice().sort(function(a,b){return (a.time||"99:99").localeCompare(b.time||"99:99")})}
+function tasks(k){return (data[k]||[]).filter(function(t){return !t.iv}).sort(function(a,b){return (a.time||"99:99").localeCompare(b.time||"99:99")})}
 function render(){
+  IV=ivs();
   $("title").textContent=view.getFullYear()+"年"+(view.getMonth()+1)+"月";
   var start=new Date(view.getFullYear(),view.getMonth(),1-view.getDay()),g=$("grid"),h="",total=0,done=0,td=iso(now);
   for(var i=0;i<42;i++){
@@ -146,17 +164,17 @@ function render(){
     if(i>=35&&!inM)break;
     var chips=ts.slice(0,3).map(function(t){return '<span class="chip'+(t.done?' done':'')+'" style="background:var(--c'+t.c+')">'+esc(t.title)+'</span>'}).join("");
     h+='<button class="d'+(inM?'':' out')+(k===td?' today':'')+(k<td?' past':'')+(k===sel?' sel':'')+(d.getDay()===0?' sun':'')+(d.getDay()===6?' sat':'')+'" data-k="'+k+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+ts.length+'件">'
-      +'<span class="n"><b class="dn">'+d.getDate()+'</b>'+(ts.length?'<small>'+dn+'/'+ts.length+'</small>':'')+'</span>'+chips
+      +'<span class="n"><b class="dn">'+d.getDate()+'</b>'+(ts.length?'<small>'+dn+'/'+ts.length+'</small>':'')+'</span>'+IV.filter(function(x){return x.t.s!==4&&x.k<=k&&(x.t.end||x.k)>=k}).slice(0,2).map(function(x){return '<span class="chip iv'+(x.t.s===3?' ok':'')+'">'+(x.t.s===3?'':'？')+esc(x.t.title)+'</span>'}).join("")+chips
       +(ts.length>3?'<span class="more">ほか'+(ts.length-3)+'件</span>':'')
       +(ts.length?'<span class="bar2"><i style="width:'+Math.round(dn/ts.length*100)+'%"></i></span>':'')+'</button>';
   }
   g.innerHTML=h;
   $("sum").textContent=total?"今月 "+done+"/"+total+" 完了":"";
-  renderSide();renderUp();
+  renderSide();renderUp();renderIv();
 }
 function renderUp(){
   var td=iso(now),all=[];
-  Object.keys(data).forEach(function(k){if(k<td)return;(data[k]||[]).forEach(function(t){if(!t.done)all.push({k:k,t:t})})});
+  Object.keys(data).forEach(function(k){if(k<td)return;(data[k]||[]).forEach(function(t){if(!t.done&&!t.iv)all.push({k:k,t:t})})});
   all.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:(a.t.time||"99:99").localeCompare(b.t.time||"99:99")});
   var top=all.slice(0,5);
   $("up").innerHTML='<h2>締切が近いタスク</h2>'+(top.length?'<ul>'+top.map(function(x){
@@ -192,6 +210,31 @@ $("today").onclick=function(){resetEdit();now=new Date();sel=iso(now);view=new D
   h.required=true;
   h.onchange=function(){m.disabled=!h.value||h.value==="24"};
 })();
+var IV=[],IVS=["検討中","応募済","選考中","参加確定","辞退"];
+function ivs(){var o=[];Object.keys(data).forEach(function(k){(data[k]||[]).forEach(function(t){if(t.iv)o.push({k:k,t:t})})});o.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:0});return o}
+function fd(k){var d=parse(k);return (d.getMonth()+1)+"/"+d.getDate()+"（"+"日月火水木金土"[d.getDay()]+"）"}
+function renderIv(){
+  var L=IV,h="";
+  L.forEach(function(x){var t=x.t,e=t.end||x.k,n=0;
+    var ov=t.s!==4&&L.some(function(y){return y.t.id!==t.id&&y.t.s!==4&&y.k<=e&&(y.t.end||y.k)>=x.k});
+    Object.keys(data).forEach(function(k){if(k>=x.k&&k<=e)n+=(data[k]||[]).filter(function(z){return !z.iv&&!z.done}).length});
+    h+='<div class="ivi t'+t.s+'"><b>'+esc(t.title)+'</b><span><select data-id="'+t.id+'" data-k="'+x.k+'">'+IVS.map(function(s,i){return '<option value="'+i+'"'+(i===t.s?' selected':'')+'>'+s+'</option>'}).join("")+'</select> <button class="btn" data-ed="'+t.id+'" data-k="'+x.k+'">編集</button> <button class="btn" data-del="'+t.id+'" data-k="'+x.k+'">削除</button></span><div class="d2">'+fd(x.k)+(t.end&&t.end!==x.k?' 〜 '+fd(t.end):'')+(n?'　期間中の未完了タスク '+n+'件':'')+'</div>'+(ov?'<div class="warn">⚠ 他のインターンと日程が重なっています</div>':'')+'</div>'});
+  $("ivl").innerHTML=h||'<div class="empty">まだ登録されていません。</div>';
+}
+$("ivS").innerHTML=IVS.map(function(s,i){return '<option value="'+i+'">'+s+'</option>'}).join("");
+$("ivl").addEventListener("change",function(e){var s=e.target;if(!s.dataset.id)return;(data[s.dataset.k]||[]).forEach(function(t){if(t.id===s.dataset.id)t.s=+s.value});save();render()});
+$("ivl").addEventListener("click",function(e){var g=e.target.closest("[data-ed]");if(g){startIv(g.dataset.ed,g.dataset.k);return}var b=e.target.closest("[data-del]");if(!b)return;if(ivEdit&&ivEdit.id===b.dataset.del)resetIv();var k=b.dataset.k;data[k]=(data[k]||[]).filter(function(t){return t.id!==b.dataset.del});if(!data[k].length)delete data[k];save();render()});
+var ivEdit=null;
+function resetIv(){ivEdit=null;$("ivn").value="";$("ivA").value="";$("ivB").value="";$("ivS").value="0";$("ivSb").textContent="追加";$("ivCx").hidden=true}
+function startIv(id,k){var t=null;(data[k]||[]).forEach(function(z){if(z.id===id)t=z});if(!t)return;ivEdit={id:id,k:k};$("ivn").value=t.title;$("ivA").value=k;$("ivB").value=t.end||"";$("ivS").value=String(t.s);$("ivSb").textContent="更新";$("ivCx").hidden=false;$("ivn").focus()}
+$("ivCx").onclick=function(){resetIv()};
+$("ivf").addEventListener("submit",function(e){e.preventDefault();
+  var a=$("ivA").value,b=$("ivB").value,n=$("ivn").value.trim();if(!a||!n)return;if(b&&b<a)b=a;
+  var item=null;
+  if(ivEdit){var ok=ivEdit.k;(data[ok]||[]).forEach(function(t){if(t.id===ivEdit.id)item=t});data[ok]=(data[ok]||[]).filter(function(t){return t!==item});if(!data[ok].length)delete data[ok]}
+  if(item){item.title=n;item.s=+$("ivS").value;item.end=b}else item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:n,iv:true,s:+$("ivS").value,end:b,c:0,time:"",done:false};
+  (data[a]=data[a]||[]).push(item);
+  resetIv();save();render()});
 var editId=null;
 function resetEdit(){editId=null;$("ti").value="";$("hh").value="";$("mm").disabled=true;$("sb").textContent="追加";$("cx").hidden=true;$("dt").hidden=true}
 function startEdit(t){
